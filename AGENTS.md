@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- All UI reads data via src/hooks/use-saakshi.tsx, which loads from src/services/api.ts; swap api.ts to FastAPI later without touching pages.
+- Records are always parsed from the ORIGINAL evidence content with ID `${evidenceId}-L${line}`; mock citations depend on this.
+- No cloud/external AI services: app must run offline (graph is custom SVG, PDF via jspdf).
+- Keep recharts on v2 (src/components/ui/chart.tsx breaks on v3).

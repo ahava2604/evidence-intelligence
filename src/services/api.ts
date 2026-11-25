@@ -5,7 +5,16 @@
  * Stage 2+: replace the bodies with fetch(`${API_BASE}/...`) calls to FastAPI.
  * UI code only imports from here, so the swap does not touch components.
  */
-import type { AssistantAnswer, Case, Correlation, Entity, Evidence, EvidenceRecord, Transaction, User } from "@/types";
+import type {
+  AssistantAnswer,
+  Case,
+  Correlation,
+  Entity,
+  Evidence,
+  EvidenceRecord,
+  Transaction,
+  User,
+} from "@/types";
 import { CASES, CORRELATIONS, DEMO_CASE_ID, DEMO_FILES, ENTITIES, IDS, USERS } from "@/mock/data";
 import { NOT_FOUND, SUGGESTED } from "@/mock/assistant";
 import { parseEvidence } from "@/utils/parsers";
@@ -14,19 +23,39 @@ import { sha256Hex } from "@/utils/hash";
 export const API_BASE = "http://localhost:8000/api"; // FastAPI (Stage 2)
 export const BACKEND_CONNECTED = false;
 
-export async function getUsers(): Promise<User[]> { return USERS; }
-export async function getCases(): Promise<Case[]> { return CASES.map((c) => ({ ...c })); }
-export async function getEntities(caseId: string): Promise<Entity[]> { return ENTITIES.filter((e) => e.caseId === caseId); }
-export async function getCorrelations(caseId: string): Promise<Correlation[]> { return CORRELATIONS.filter((c) => c.caseId === caseId); }
+export async function getUsers(): Promise<User[]> {
+  return USERS;
+}
+export async function getCases(): Promise<Case[]> {
+  return CASES.map((c) => ({ ...c }));
+}
+export async function getEntities(caseId: string): Promise<Entity[]> {
+  return ENTITIES.filter((e) => e.caseId === caseId);
+}
+export async function getCorrelations(caseId: string): Promise<Correlation[]> {
+  return CORRELATIONS.filter((c) => c.caseId === caseId);
+}
 
 /** Seed evidence; SHA-256 of each original is computed for real in the browser. */
 export async function getEvidence(): Promise<Evidence[]> {
-  return Promise.all(DEMO_FILES.map(async (f) => ({
-    id: f.id, caseId: DEMO_CASE_ID, filename: f.filename, type: f.type, mime: f.mime,
-    size: f.size ?? new TextEncoder().encode(f.content).length, uploadedAt: f.at, uploadedBy: "Insp. Arjun Mehta",
-    status: "Parsed (demo)" as const, originalContent: f.content, workingContent: f.working ?? f.content,
-    originalHash: await sha256Hex(f.content), ownerIdentifier: f.type === "whatsapp" ? IDS.VICTIM : undefined, demo: true,
-  })));
+  return Promise.all(
+    DEMO_FILES.map(async (f) => ({
+      id: f.id,
+      caseId: DEMO_CASE_ID,
+      filename: f.filename,
+      type: f.type,
+      mime: f.mime,
+      size: f.size ?? new TextEncoder().encode(f.content).length,
+      uploadedAt: f.at,
+      uploadedBy: "Insp. Shikha",
+      status: "Parsed (demo)" as const,
+      originalContent: f.content,
+      workingContent: f.working ?? f.content,
+      originalHash: await sha256Hex(f.content),
+      ownerIdentifier: f.type === "whatsapp" ? IDS.VICTIM : undefined,
+      demo: true,
+    })),
+  );
 }
 
 /** Parse every evidence file of a case into normalised records (always from the ORIGINAL). */
@@ -34,52 +63,124 @@ export function deriveRecords(evidence: Evidence[]): EvidenceRecord[] {
   return evidence.flatMap((ev) => {
     if (!ev.originalContent) return [];
     return parseEvidence(ev, ev.originalContent).map((r) =>
-      ev.type === "whatsapp" && ev.ownerIdentifier && r.sender !== ev.ownerIdentifier ? { ...r, receiver: ev.ownerIdentifier } : r);
+      ev.type === "whatsapp" && ev.ownerIdentifier && r.sender !== ev.ownerIdentifier
+        ? { ...r, receiver: ev.ownerIdentifier }
+        : r,
+    );
   });
 }
 
 /** Transactions from bank records. Level: 1 = victim debit, 2+ = onward layers. */
 export function deriveTransactions(records: EvidenceRecord[]): Transaction[] {
-  const tx = records.filter((r) => r.category === "transaction" && r.timestamp && r.amount).map((r) => {
-    const c = r.originalLine.split(",");
-    return { id: c[0] ?? r.id, caseId: r.caseId, evidenceId: r.evidenceId, recordId: r.id, timestamp: r.timestamp as string,
-      from: c[2] ?? "", to: c[3] ?? "", amount: r.amount as number, mode: (c[6] as Transaction["mode"]) ?? "UPI", reference: c[7] ?? "", level: 0, upi: c[4] };
-  });
+  const tx = records
+    .filter((r) => r.category === "transaction" && r.timestamp && r.amount)
+    .map((r) => {
+      const c = r.originalLine.split(",");
+      return {
+        id: c[0] ?? r.id,
+        caseId: r.caseId,
+        evidenceId: r.evidenceId,
+        recordId: r.id,
+        timestamp: r.timestamp as string,
+        from: c[2] ?? "",
+        to: c[3] ?? "",
+        amount: r.amount as number,
+        mode: (c[6] as Transaction["mode"]) ?? "UPI",
+        reference: c[7] ?? "",
+        level: 0,
+        upi: c[4],
+      };
+    });
   // compute layer depth from the first sender
   const depth = new Map<string, number>();
   const sources = new Set(tx.map((t) => t.from).filter((f) => !tx.some((t) => t.to === f)));
   sources.forEach((s) => depth.set(s, 0));
-  for (let i = 0; i < 5; i++) tx.forEach((t) => { const d = depth.get(t.from); if (d !== undefined) depth.set(t.to, Math.max(depth.get(t.to) ?? 0, d + 1)); });
-  return tx.map(({ upi: _u, ...t }) => ({ ...t, level: (depth.get(t.from) ?? 0) + 1 })).sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+  for (let i = 0; i < 5; i++)
+    tx.forEach((t) => {
+      const d = depth.get(t.from);
+      if (d !== undefined) depth.set(t.to, Math.max(depth.get(t.to) ?? 0, d + 1));
+    });
+  return tx
+    .map(({ upi: _u, ...t }) => ({ ...t, level: (depth.get(t.from) ?? 0) + 1 }))
+    .sort((a, b) => a.timestamp.localeCompare(b.timestamp));
 }
 
-export interface GraphNode { id: string; label: string; type: Entity["type"]; value: string; degree: number; }
-export interface GraphEdge { source: string; target: string; kind: "call" | "message" | "transaction" | "email" | "mention" | "linked"; weight: number; amount?: number; recordIds: string[]; }
+export interface GraphNode {
+  id: string;
+  label: string;
+  type: Entity["type"];
+  value: string;
+  degree: number;
+}
+export interface GraphEdge {
+  source: string;
+  target: string;
+  kind: "call" | "message" | "transaction" | "email" | "mention" | "linked";
+  weight: number;
+  amount?: number;
+  recordIds: string[];
+}
 
 /** Graph JSON in the same shape NetworkX node_link_data will produce in Stage 2. */
-export function buildGraph(records: EvidenceRecord[], entities: Entity[], transactions: Transaction[]) {
+export function buildGraph(
+  records: EvidenceRecord[],
+  entities: Entity[],
+  transactions: Transaction[],
+) {
   const byValue = new Map(entities.map((e) => [e.value, e]));
   const edges = new Map<string, GraphEdge>();
-  const add = (a: string | undefined, b: string | undefined, kind: GraphEdge["kind"], rid: string, amount?: number) => {
-    const ea = a ? byValue.get(a) : undefined, eb = b ? byValue.get(b) : undefined;
+  const add = (
+    a: string | undefined,
+    b: string | undefined,
+    kind: GraphEdge["kind"],
+    rid: string,
+    amount?: number,
+  ) => {
+    const ea = a ? byValue.get(a) : undefined,
+      eb = b ? byValue.get(b) : undefined;
     if (!ea || !eb || ea.id === eb.id) return;
-    const [s, t] = kind === "transaction" ? [ea.id, eb.id] : [ea.id, eb.id].sort() as [string, string];
+    const [s, t] =
+      kind === "transaction" ? [ea.id, eb.id] : ([ea.id, eb.id].sort() as [string, string]);
     const key = `${s}|${t}|${kind}`;
     const e = edges.get(key) ?? { source: s, target: t, kind, weight: 0, amount: 0, recordIds: [] };
-    e.weight++; if (amount) e.amount = (e.amount ?? 0) + amount; if (!e.recordIds.includes(rid)) e.recordIds.push(rid);
+    e.weight++;
+    if (amount) e.amount = (e.amount ?? 0) + amount;
+    if (!e.recordIds.includes(rid)) e.recordIds.push(rid);
     edges.set(key, e);
   };
   records.forEach((r) => {
     if (r.category === "transaction") return;
-    if (r.sender && r.receiver) add(r.sender, r.receiver, r.category === "call" ? "call" : r.category === "email" ? "email" : "message", r.id);
-    r.entities.filter((x) => x !== r.sender && x !== r.receiver).forEach((x) => add(r.sender, x, "mention", r.id));
+    if (r.sender && r.receiver)
+      add(
+        r.sender,
+        r.receiver,
+        r.category === "call" ? "call" : r.category === "email" ? "email" : "message",
+        r.id,
+      );
+    r.entities
+      .filter((x) => x !== r.sender && x !== r.receiver)
+      .forEach((x) => add(r.sender, x, "mention", r.id));
   });
   transactions.forEach((t) => add(t.from, t.to, "transaction", t.recordId, t.amount));
-  records.filter((r) => r.category === "transaction").forEach((r) => { const c = r.originalLine.split(","); if (c[4]) add(c[4], c[3], "linked", r.id); });
+  records
+    .filter((r) => r.category === "transaction")
+    .forEach((r) => {
+      const c = r.originalLine.split(",");
+      if (c[4]) add(c[4], c[3], "linked", r.id);
+    });
   const list = Array.from(edges.values());
   const deg = new Map<string, number>();
-  list.forEach((e) => { deg.set(e.source, (deg.get(e.source) ?? 0) + 1); deg.set(e.target, (deg.get(e.target) ?? 0) + 1); });
-  const nodes: GraphNode[] = entities.map((e) => ({ id: e.id, label: e.label, type: e.type, value: e.value, degree: deg.get(e.id) ?? 0 }));
+  list.forEach((e) => {
+    deg.set(e.source, (deg.get(e.source) ?? 0) + 1);
+    deg.set(e.target, (deg.get(e.target) ?? 0) + 1);
+  });
+  const nodes: GraphNode[] = entities.map((e) => ({
+    id: e.id,
+    label: e.label,
+    type: e.type,
+    value: e.value,
+    degree: deg.get(e.id) ?? 0,
+  }));
   return { nodes, edges: list };
 }
 

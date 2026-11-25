@@ -30,7 +30,7 @@ export const IDS = {
 } as const;
 
 export const USERS: User[] = [
-  { id: "U-01", name: "Insp. Arjun Mehta", role: "Investigating Officer", badge: "IO-4471" },
+  { id: "U-01", name: "Insp. Shikha", role: "Investigating Officer", badge: "IO-4471" },
   { id: "U-02", name: "Dr. Priya Raman", role: "Forensic Analyst", badge: "FA-2208" },
   { id: "U-03", name: "SP Neha Kulkarni", role: "Administrator", badge: "AD-0012" },
 ];
@@ -41,20 +41,39 @@ export const CASES: Case[] = [
     title: "Digital Arrest Fraud – Retired Teacher",
     description:
       "SYNTHETIC DEMO CASE. A caller impersonating a CBI officer threatened a retired school teacher with arrest and pressured her into transferring ₹4,50,000 in three UPI transactions between 14–15 Mar 2026.",
-    officerName: "Insp. Arjun Mehta", officerRank: "Inspector", officerBadge: "IO-4471", station: "Cyber Crime PS, Pune (fictional)",
-    date: "2026-03-16", status: "Under Investigation", synthetic: true,
+    officerName: "Insp. Shikha",
+    officerRank: "Inspector",
+    officerBadge: "IO-4471",
+    station: "Cyber Crime PS, Pune (fictional)",
+    date: "2026-03-16",
+    status: "Under Investigation",
+    synthetic: true,
   },
   {
-    id: "CASE-2026-0139", title: "Fake Investment App – Crypto Ponzi",
-    description: "SYNTHETIC placeholder case. Multiple complainants report losses through a fake trading app.",
-    officerName: "SI Rahul Verma", officerRank: "Sub-Inspector", officerBadge: "SI-3390", station: "Cyber Cell, Nagpur (fictional)",
-    date: "2026-02-28", status: "Pending Forensics", synthetic: true,
+    id: "CASE-2026-0139",
+    title: "Fake Investment App – Crypto Ponzi",
+    description:
+      "SYNTHETIC placeholder case. Multiple complainants report losses through a fake trading app.",
+    officerName: "SI Rahul Verma",
+    officerRank: "Sub-Inspector",
+    officerBadge: "SI-3390",
+    station: "Cyber Cell, Nagpur (fictional)",
+    date: "2026-02-28",
+    status: "Pending Forensics",
+    synthetic: true,
   },
   {
-    id: "CASE-2026-0121", title: "SIM Swap – Business Account Takeover",
-    description: "SYNTHETIC placeholder case. Unauthorised SIM replacement followed by net-banking takeover.",
-    officerName: "Insp. Arjun Mehta", officerRank: "Inspector", officerBadge: "IO-4471", station: "Cyber Crime PS, Pune (fictional)",
-    date: "2026-01-19", status: "Closed", synthetic: true,
+    id: "CASE-2026-0121",
+    title: "SIM Swap – Business Account Takeover",
+    description:
+      "SYNTHETIC placeholder case. Unauthorised SIM replacement followed by net-banking takeover.",
+    officerName: "Insp. Shikha",
+    officerRank: "Inspector",
+    officerBadge: "IO-4471",
+    station: "Cyber Crime PS, Pune (fictional)",
+    date: "2026-01-19",
+    status: "Closed",
+    synthetic: true,
   },
 ];
 
@@ -72,7 +91,12 @@ const WHATSAPP = `14/03/2026, 09:52 - Suspect-A (+91 70000 11111): This is Inspe
 15/03/2026, 10:27 - Victim (+91 90000 00001): Done. Please return my money.
 15/03/2026, 10:40 - Suspect-C (+91 70000 33333): Case closed. Kisi ko mat batana.`;
 
-const V = IDS.VICTIM, A = IDS.SA, B = IDS.SB, C = IDS.SC, S = IDS.SON, H = IDS.HELPLINE;
+const V = IDS.VICTIM,
+  A = IDS.SA,
+  B = IDS.SB,
+  C = IDS.SC,
+  S = IDS.SON,
+  H = IDS.HELPLINE;
 const CALLS: [string, string, string, number, string][] = [
   ["2026-03-14 08:15:00", S, V, 120, "Incoming"],
   ["2026-03-14 09:05:00", A, V, 0, "Missed"],
@@ -115,8 +139,13 @@ const CALLS: [string, string, string, number, string][] = [
   ["2026-03-15 16:40:00", V, H, 900, "Outgoing"],
   ["2026-03-15 17:15:00", S, V, 300, "Incoming"],
 ];
-const CDR = ["call_id,datetime,caller,callee,duration_sec,type,cell_id",
-  ...CALLS.map((c, i) => `CDR-${String(i + 1).padStart(3, "0")},${c[0]},${c[1]},${c[2]},${c[3]},${c[4]},PUN-${(4100 + (i % 7)).toString()}`)].join("\n");
+const CDR = [
+  "call_id,datetime,caller,callee,duration_sec,type,cell_id",
+  ...CALLS.map(
+    (c, i) =>
+      `CDR-${String(i + 1).padStart(3, "0")},${c[0]},${c[1]},${c[2]},${c[3]},${c[4]},PUN-${(4100 + (i % 7)).toString()}`,
+  ),
+].join("\n");
 
 const BANK = `txn_id,datetime,from_account,to_account,to_upi,amount_inr,mode,reference
 TXN-001,2026-03-14 11:42:10,${IDS.ACC_VICTIM},${IDS.ACC_R1},${IDS.UPI},150000,UPI,UTR607314114210
@@ -180,17 +209,94 @@ Codec: H.264
 CreationTime: 2026-03-14T05:50:00Z
 Note: screen recording of video call provided by victim's son`;
 
-interface DemoFile { id: string; filename: string; type: Evidence["type"]; mime: string; content: string; working?: string; size?: number; at: string; }
+interface DemoFile {
+  id: string;
+  filename: string;
+  type: Evidence["type"];
+  mime: string;
+  content: string;
+  working?: string;
+  size?: number;
+  at: string;
+}
 export const DEMO_FILES: DemoFile[] = [
-  { id: "EV-0147-001", filename: "whatsapp_chat_victim.txt", type: "whatsapp", mime: "text/plain", content: WHATSAPP, at: "2026-03-16T10:02:00+05:30" },
-  { id: "EV-0147-002", filename: "cdr_victim_14-15mar.csv", type: "cdr", mime: "text/csv", content: CDR, at: "2026-03-16T10:05:00+05:30" },
-  { id: "EV-0147-003", filename: "bank_statement_victim.csv", type: "bank", mime: "text/csv", content: BANK, working: BANK_TAMPERED, at: "2026-03-16T10:09:00+05:30" },
-  { id: "EV-0147-004", filename: "bank_response_beneficiary_trail.csv", type: "bank", mime: "text/csv", content: TRAIL, at: "2026-03-17T14:30:00+05:30" },
-  { id: "EV-0147-005", filename: "arrest_warrant.jpg", type: "image", mime: "image/jpeg", content: IMAGE_META, size: 412_388, at: "2026-03-16T10:12:00+05:30" },
-  { id: "EV-0147-006", filename: "cbi_notice_email.eml", type: "email", mime: "message/rfc822", content: EMAIL, at: "2026-03-16T10:15:00+05:30" },
-  { id: "EV-0147-007", filename: "legal_notice_CBI.pdf", type: "pdf", mime: "application/pdf", content: PDF_TEXT, size: 188_204, at: "2026-03-16T10:16:00+05:30" },
-  { id: "EV-0147-008", filename: "call_recording_0314.mp3", type: "audio", mime: "audio/mpeg", content: AUDIO, size: 3_904_112, at: "2026-03-16T10:20:00+05:30" },
-  { id: "EV-0147-009", filename: "video_call_screen.mp4", type: "video", mime: "video/mp4", content: VIDEO, size: 48_220_910, at: "2026-03-16T10:24:00+05:30" },
+  {
+    id: "EV-0147-001",
+    filename: "whatsapp_chat_victim.txt",
+    type: "whatsapp",
+    mime: "text/plain",
+    content: WHATSAPP,
+    at: "2026-03-16T10:02:00+05:30",
+  },
+  {
+    id: "EV-0147-002",
+    filename: "cdr_victim_14-15mar.csv",
+    type: "cdr",
+    mime: "text/csv",
+    content: CDR,
+    at: "2026-03-16T10:05:00+05:30",
+  },
+  {
+    id: "EV-0147-003",
+    filename: "bank_statement_victim.csv",
+    type: "bank",
+    mime: "text/csv",
+    content: BANK,
+    working: BANK_TAMPERED,
+    at: "2026-03-16T10:09:00+05:30",
+  },
+  {
+    id: "EV-0147-004",
+    filename: "bank_response_beneficiary_trail.csv",
+    type: "bank",
+    mime: "text/csv",
+    content: TRAIL,
+    at: "2026-03-17T14:30:00+05:30",
+  },
+  {
+    id: "EV-0147-005",
+    filename: "arrest_warrant.jpg",
+    type: "image",
+    mime: "image/jpeg",
+    content: IMAGE_META,
+    size: 412_388,
+    at: "2026-03-16T10:12:00+05:30",
+  },
+  {
+    id: "EV-0147-006",
+    filename: "cbi_notice_email.eml",
+    type: "email",
+    mime: "message/rfc822",
+    content: EMAIL,
+    at: "2026-03-16T10:15:00+05:30",
+  },
+  {
+    id: "EV-0147-007",
+    filename: "legal_notice_CBI.pdf",
+    type: "pdf",
+    mime: "application/pdf",
+    content: PDF_TEXT,
+    size: 188_204,
+    at: "2026-03-16T10:16:00+05:30",
+  },
+  {
+    id: "EV-0147-008",
+    filename: "call_recording_0314.mp3",
+    type: "audio",
+    mime: "audio/mpeg",
+    content: AUDIO,
+    size: 3_904_112,
+    at: "2026-03-16T10:20:00+05:30",
+  },
+  {
+    id: "EV-0147-009",
+    filename: "video_call_screen.mp4",
+    type: "video",
+    mime: "video/mp4",
+    content: VIDEO,
+    size: 48_220_910,
+    at: "2026-03-16T10:24:00+05:30",
+  },
 ];
 
 export const ENTITIES: Entity[] = [
@@ -199,68 +305,173 @@ export const ENTITIES: Entity[] = [
   { id: "ENT-B", caseId: DEMO_CASE_ID, type: "phone", value: IDS.SB, label: "Number B" },
   { id: "ENT-C", caseId: DEMO_CASE_ID, type: "phone", value: IDS.SC, label: "Number C" },
   { id: "ENT-S", caseId: DEMO_CASE_ID, type: "phone", value: IDS.SON, label: "Victim's son" },
-  { id: "ENT-H", caseId: DEMO_CASE_ID, type: "phone", value: IDS.HELPLINE, label: "Cyber helpline 1930" },
+  {
+    id: "ENT-H",
+    caseId: DEMO_CASE_ID,
+    type: "phone",
+    value: IDS.HELPLINE,
+    label: "Cyber helpline 1930",
+  },
   { id: "ENT-UPI", caseId: DEMO_CASE_ID, type: "upi", value: IDS.UPI, label: "UPI ID" },
-  { id: "ENT-AV", caseId: DEMO_CASE_ID, type: "account", value: IDS.ACC_VICTIM, label: "Victim account" },
-  { id: "ENT-R1", caseId: DEMO_CASE_ID, type: "account", value: IDS.ACC_R1, label: "1st-level recipient" },
-  { id: "ENT-M1", caseId: DEMO_CASE_ID, type: "account", value: IDS.ACC_M1, label: "Layer-2 account" },
-  { id: "ENT-M2", caseId: DEMO_CASE_ID, type: "account", value: IDS.ACC_M2, label: "Layer-2 account" },
-  { id: "ENT-M3", caseId: DEMO_CASE_ID, type: "account", value: IDS.ACC_M3, label: "Layer-2 account" },
-  { id: "ENT-CD", caseId: DEMO_CASE_ID, type: "account", value: IDS.ACC_COMMON, label: "Common destination" },
-  { id: "ENT-EF", caseId: DEMO_CASE_ID, type: "email", value: IDS.EMAIL_FAKE, label: "Sender email" },
-  { id: "ENT-EV", caseId: DEMO_CASE_ID, type: "email", value: IDS.EMAIL_VICTIM, label: "Victim email" },
-  { id: "ENT-DEV", caseId: DEMO_CASE_ID, type: "device", value: "Adobe Photoshop 25.0 (Windows)", label: "Editing software (EXIF)" },
+  {
+    id: "ENT-AV",
+    caseId: DEMO_CASE_ID,
+    type: "account",
+    value: IDS.ACC_VICTIM,
+    label: "Victim account",
+  },
+  {
+    id: "ENT-R1",
+    caseId: DEMO_CASE_ID,
+    type: "account",
+    value: IDS.ACC_R1,
+    label: "1st-level recipient",
+  },
+  {
+    id: "ENT-M1",
+    caseId: DEMO_CASE_ID,
+    type: "account",
+    value: IDS.ACC_M1,
+    label: "Layer-2 account",
+  },
+  {
+    id: "ENT-M2",
+    caseId: DEMO_CASE_ID,
+    type: "account",
+    value: IDS.ACC_M2,
+    label: "Layer-2 account",
+  },
+  {
+    id: "ENT-M3",
+    caseId: DEMO_CASE_ID,
+    type: "account",
+    value: IDS.ACC_M3,
+    label: "Layer-2 account",
+  },
+  {
+    id: "ENT-CD",
+    caseId: DEMO_CASE_ID,
+    type: "account",
+    value: IDS.ACC_COMMON,
+    label: "Common destination",
+  },
+  {
+    id: "ENT-EF",
+    caseId: DEMO_CASE_ID,
+    type: "email",
+    value: IDS.EMAIL_FAKE,
+    label: "Sender email",
+  },
+  {
+    id: "ENT-EV",
+    caseId: DEMO_CASE_ID,
+    type: "email",
+    value: IDS.EMAIL_VICTIM,
+    label: "Victim email",
+  },
+  {
+    id: "ENT-DEV",
+    caseId: DEMO_CASE_ID,
+    type: "device",
+    value: "Adobe Photoshop 25.0 (Windows)",
+    label: "Editing software (EXIF)",
+  },
 ];
 
-const W = "EV-0147-001", CD = "EV-0147-002", BK = "EV-0147-003", TR = "EV-0147-004", IM = "EV-0147-005", EM = "EV-0147-006", PD = "EV-0147-007";
+const W = "EV-0147-001",
+  CD = "EV-0147-002",
+  BK = "EV-0147-003",
+  TR = "EV-0147-004",
+  IM = "EV-0147-005",
+  EM = "EV-0147-006",
+  PD = "EV-0147-007";
 export const CORRELATIONS: Correlation[] = [
   {
-    id: "COR-01", caseId: DEMO_CASE_ID, kind: "event-sequence",
+    id: "COR-01",
+    caseId: DEMO_CASE_ID,
+    kind: "event-sequence",
     title: "UPI ID in WhatsApp ↔ bank transfer ↔ prior call",
     description: `WhatsApp message at 11:20 from ${IDS.SA} names UPI ${IDS.UPI}. A 9-minute call from the same number begins at 11:31. The bank statement shows ₹1,50,000 to that UPI at 11:42:10.`,
-    recordIds: [`${W}-L5`, `${CD}-L12`, `${BK}-L2`], evidenceIds: [W, CD, BK], confidence: "High",
-    confidenceNote: "Exact string match on UPI ID across two independent files plus temporal proximity (22 min). Does not establish who operated the number.",
+    recordIds: [`${W}-L5`, `${CD}-L12`, `${BK}-L2`],
+    evidenceIds: [W, CD, BK],
+    confidence: "High",
+    confidenceNote:
+      "Exact string match on UPI ID across two independent files plus temporal proximity (22 min). Does not establish who operated the number.",
   },
   {
-    id: "COR-02", caseId: DEMO_CASE_ID, kind: "repeated-identifier",
+    id: "COR-02",
+    caseId: DEMO_CASE_ID,
+    kind: "repeated-identifier",
     title: `${IDS.SA} appears in WhatsApp, CDR and email`,
-    description: "The same number sends threats on WhatsApp, appears in 16 call records with the victim (14 incoming), and is quoted as contact in the email warrant.",
-    recordIds: [`${W}-L1`, `${CD}-L4`, `${EM}-L8`], evidenceIds: [W, CD, EM], confidence: "High",
-    confidenceNote: "Identifier match only. Number ownership must be confirmed via CAF/KYC from the telecom provider.",
+    description:
+      "The same number sends threats on WhatsApp, appears in 16 call records with the victim (14 incoming), and is quoted as contact in the email warrant.",
+    recordIds: [`${W}-L1`, `${CD}-L4`, `${EM}-L8`],
+    evidenceIds: [W, CD, EM],
+    confidence: "High",
+    confidenceNote:
+      "Identifier match only. Number ownership must be confirmed via CAF/KYC from the telecom provider.",
   },
   {
-    id: "COR-03", caseId: DEMO_CASE_ID, kind: "repeated-identifier",
+    id: "COR-03",
+    caseId: DEMO_CASE_ID,
+    kind: "repeated-identifier",
     title: `${IDS.SB} appears in WhatsApp, CDR and PDF notice`,
-    description: "Number B demands the second transfer and is printed as 'Desk Officer' on the PDF notice.",
-    recordIds: [`${W}-L7`, `${CD}-L16`, `${PD}-L6`], evidenceIds: [W, CD, PD], confidence: "Medium",
-    confidenceNote: "PDF text was extracted by a simulated parser; verify against the original document.",
+    description:
+      "Number B demands the second transfer and is printed as 'Desk Officer' on the PDF notice.",
+    recordIds: [`${W}-L7`, `${CD}-L16`, `${PD}-L6`],
+    evidenceIds: [W, CD, PD],
+    confidence: "Medium",
+    confidenceNote:
+      "PDF text was extracted by a simulated parser; verify against the original document.",
   },
   {
-    id: "COR-04", caseId: DEMO_CASE_ID, kind: "entity-match",
+    id: "COR-04",
+    caseId: DEMO_CASE_ID,
+    kind: "entity-match",
     title: "All three transfers converge on one common destination",
     description: `Funds received by ${IDS.ACC_R1} are split across three layer-2 accounts and ₹4,38,000 reaches ${IDS.ACC_COMMON}.`,
-    recordIds: [`${TR}-L7`, `${TR}-L8`, `${TR}-L9`], evidenceIds: [BK, TR], confidence: "High",
-    confidenceNote: "Based only on supplied bank-response files. Remaining ₹12,000 not traced in available evidence.",
+    recordIds: [`${TR}-L7`, `${TR}-L8`, `${TR}-L9`],
+    evidenceIds: [BK, TR],
+    confidence: "High",
+    confidenceNote:
+      "Based only on supplied bank-response files. Remaining ₹12,000 not traced in available evidence.",
   },
   {
-    id: "COR-05", caseId: DEMO_CASE_ID, kind: "timestamp-conflict",
+    id: "COR-05",
+    caseId: DEMO_CASE_ID,
+    kind: "timestamp-conflict",
     title: "Timestamp conflict: 'Payment done' precedes bank debit",
-    description: "Victim writes 'Payment done sir.' at 11:39 (WhatsApp, minute precision) but the bank records the debit at 11:42:10.",
-    recordIds: [`${W}-L6`, `${BK}-L2`], evidenceIds: [W, BK], confidence: "Low",
-    confidenceNote: "Possible causes: device clock drift, UPI processing delay, or the victim initiating before settlement. Not resolved – flagged for examiner.",
+    description:
+      "Victim writes 'Payment done sir.' at 11:39 (WhatsApp, minute precision) but the bank records the debit at 11:42:10.",
+    recordIds: [`${W}-L6`, `${BK}-L2`],
+    evidenceIds: [W, BK],
+    confidence: "Low",
+    confidenceNote:
+      "Possible causes: device clock drift, UPI processing delay, or the victim initiating before settlement. Not resolved – flagged for examiner.",
   },
   {
-    id: "COR-06", caseId: DEMO_CASE_ID, kind: "timezone-mismatch",
+    id: "COR-06",
+    caseId: DEMO_CASE_ID,
+    kind: "timezone-mismatch",
     title: "Timezone mismatch: email stored in UTC",
-    description: "Email header Date is 05:35 +0000 (UTC). Normalised to 11:05 IST – the same minute the warrant image was sent on WhatsApp.",
-    recordIds: [`${EM}-L3`, `${W}-L4`], evidenceIds: [EM, W], confidence: "Medium",
-    confidenceNote: "Conversion applied explicitly (+05:30). Email headers can be forged; verify with mail-server logs.",
+    description:
+      "Email header Date is 05:35 +0000 (UTC). Normalised to 11:05 IST – the same minute the warrant image was sent on WhatsApp.",
+    recordIds: [`${EM}-L3`, `${W}-L4`],
+    evidenceIds: [EM, W],
+    confidence: "Medium",
+    confidenceNote:
+      "Conversion applied explicitly (+05:30). Email headers can be forged; verify with mail-server logs.",
   },
   {
-    id: "COR-07", caseId: DEMO_CASE_ID, kind: "entity-match",
+    id: "COR-07",
+    caseId: DEMO_CASE_ID,
+    kind: "entity-match",
     title: "Warrant image: EXIF edit time vs WhatsApp send time",
-    description: "EXIF ModifyDate 10:58:41 (Photoshop) is 6 minutes before the image was sent on WhatsApp at 11:05.",
-    recordIds: [`${IM}-L5`, `${IM}-L6`, `${W}-L4`], evidenceIds: [IM, W], confidence: "Low",
+    description:
+      "EXIF ModifyDate 10:58:41 (Photoshop) is 6 minutes before the image was sent on WhatsApp at 11:05.",
+    recordIds: [`${IM}-L5`, `${IM}-L6`, `${W}-L4`],
+    evidenceIds: [IM, W],
+    confidence: "Low",
     confidenceNote: "EXIF fields are easily altered and do not on their own prove manipulation.",
   },
 ];

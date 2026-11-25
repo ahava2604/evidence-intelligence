@@ -19,6 +19,7 @@ import { Route as IntakeRouteImport } from './routes/intake'
 import { Route as MultimediaRouteImport } from './routes/multimedia'
 import { Route as NetworkRouteImport } from './routes/network'
 import { Route as ProcessingRouteImport } from './routes/processing'
+import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as TimelineRouteImport } from './routes/timeline'
 import { Route as VaultRouteImport } from './routes/vault'
 
@@ -72,6 +73,11 @@ const ProcessingRoute = ProcessingRouteImport.update({
   path: '/processing',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReportsRoute = ReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TimelineRoute = TimelineRouteImport.update({
   id: '/timeline',
   path: '/timeline',
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/multimedia': typeof MultimediaRoute
   '/network': typeof NetworkRoute
   '/processing': typeof ProcessingRoute
+  '/reports': typeof ReportsRoute
   '/timeline': typeof TimelineRoute
   '/vault': typeof VaultRoute
 }
@@ -108,6 +115,7 @@ export interface FileRoutesByTo {
   '/multimedia': typeof MultimediaRoute
   '/network': typeof NetworkRoute
   '/processing': typeof ProcessingRoute
+  '/reports': typeof ReportsRoute
   '/timeline': typeof TimelineRoute
   '/vault': typeof VaultRoute
 }
@@ -123,6 +131,7 @@ export interface FileRoutesById {
   '/multimedia': typeof MultimediaRoute
   '/network': typeof NetworkRoute
   '/processing': typeof ProcessingRoute
+  '/reports': typeof ReportsRoute
   '/timeline': typeof TimelineRoute
   '/vault': typeof VaultRoute
 }
@@ -139,6 +148,7 @@ export interface FileRouteTypes {
     | '/multimedia'
     | '/network'
     | '/processing'
+    | '/reports'
     | '/timeline'
     | '/vault'
   fileRoutesByTo: FileRoutesByTo
@@ -153,6 +163,7 @@ export interface FileRouteTypes {
     | '/multimedia'
     | '/network'
     | '/processing'
+    | '/reports'
     | '/timeline'
     | '/vault'
   id:
@@ -167,6 +178,7 @@ export interface FileRouteTypes {
     | '/multimedia'
     | '/network'
     | '/processing'
+    | '/reports'
     | '/timeline'
     | '/vault'
   fileRoutesById: FileRoutesById
@@ -182,6 +194,7 @@ export interface RootRouteChildren {
   MultimediaRoute: typeof MultimediaRoute
   NetworkRoute: typeof NetworkRoute
   ProcessingRoute: typeof ProcessingRoute
+  ReportsRoute: typeof ReportsRoute
   TimelineRoute: typeof TimelineRoute
   VaultRoute: typeof VaultRoute
 }
@@ -258,6 +271,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProcessingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reports': {
+      id: '/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof ReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/timeline': {
       id: '/timeline'
       path: '/timeline'
@@ -286,6 +306,7 @@ const rootRouteChildren: RootRouteChildren = {
   MultimediaRoute: MultimediaRoute,
   NetworkRoute: NetworkRoute,
   ProcessingRoute: ProcessingRoute,
+  ReportsRoute: ReportsRoute,
   TimelineRoute: TimelineRoute,
   VaultRoute: VaultRoute,
 }
