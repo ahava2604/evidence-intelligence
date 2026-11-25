@@ -10,33 +10,180 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AssistantRouteImport } from './routes/assistant'
+import { Route as AuditRouteImport } from './routes/audit'
+import { Route as CasesRouteImport } from './routes/cases'
+import { Route as CorrelationRouteImport } from './routes/correlation'
+import { Route as FinancialRouteImport } from './routes/financial'
+import { Route as IntakeRouteImport } from './routes/intake'
+import { Route as MultimediaRouteImport } from './routes/multimedia'
+import { Route as NetworkRouteImport } from './routes/network'
+import { Route as ProcessingRouteImport } from './routes/processing'
+import { Route as TimelineRouteImport } from './routes/timeline'
+import { Route as VaultRouteImport } from './routes/vault'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AssistantRoute = AssistantRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuditRoute = AuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CasesRoute = CasesRouteImport.update({
+  id: '/cases',
+  path: '/cases',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CorrelationRoute = CorrelationRouteImport.update({
+  id: '/correlation',
+  path: '/correlation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FinancialRoute = FinancialRouteImport.update({
+  id: '/financial',
+  path: '/financial',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IntakeRoute = IntakeRouteImport.update({
+  id: '/intake',
+  path: '/intake',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MultimediaRoute = MultimediaRouteImport.update({
+  id: '/multimedia',
+  path: '/multimedia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NetworkRoute = NetworkRouteImport.update({
+  id: '/network',
+  path: '/network',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProcessingRoute = ProcessingRouteImport.update({
+  id: '/processing',
+  path: '/processing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TimelineRoute = TimelineRouteImport.update({
+  id: '/timeline',
+  path: '/timeline',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VaultRoute = VaultRouteImport.update({
+  id: '/vault',
+  path: '/vault',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/assistant': typeof AssistantRoute
+  '/audit': typeof AuditRoute
+  '/cases': typeof CasesRoute
+  '/correlation': typeof CorrelationRoute
+  '/financial': typeof FinancialRoute
+  '/intake': typeof IntakeRoute
+  '/multimedia': typeof MultimediaRoute
+  '/network': typeof NetworkRoute
+  '/processing': typeof ProcessingRoute
+  '/timeline': typeof TimelineRoute
+  '/vault': typeof VaultRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/assistant': typeof AssistantRoute
+  '/audit': typeof AuditRoute
+  '/cases': typeof CasesRoute
+  '/correlation': typeof CorrelationRoute
+  '/financial': typeof FinancialRoute
+  '/intake': typeof IntakeRoute
+  '/multimedia': typeof MultimediaRoute
+  '/network': typeof NetworkRoute
+  '/processing': typeof ProcessingRoute
+  '/timeline': typeof TimelineRoute
+  '/vault': typeof VaultRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/assistant': typeof AssistantRoute
+  '/audit': typeof AuditRoute
+  '/cases': typeof CasesRoute
+  '/correlation': typeof CorrelationRoute
+  '/financial': typeof FinancialRoute
+  '/intake': typeof IntakeRoute
+  '/multimedia': typeof MultimediaRoute
+  '/network': typeof NetworkRoute
+  '/processing': typeof ProcessingRoute
+  '/timeline': typeof TimelineRoute
+  '/vault': typeof VaultRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/assistant'
+    | '/audit'
+    | '/cases'
+    | '/correlation'
+    | '/financial'
+    | '/intake'
+    | '/multimedia'
+    | '/network'
+    | '/processing'
+    | '/timeline'
+    | '/vault'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/assistant'
+    | '/audit'
+    | '/cases'
+    | '/correlation'
+    | '/financial'
+    | '/intake'
+    | '/multimedia'
+    | '/network'
+    | '/processing'
+    | '/timeline'
+    | '/vault'
+  id:
+    | '__root__'
+    | '/'
+    | '/assistant'
+    | '/audit'
+    | '/cases'
+    | '/correlation'
+    | '/financial'
+    | '/intake'
+    | '/multimedia'
+    | '/network'
+    | '/processing'
+    | '/timeline'
+    | '/vault'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AssistantRoute: typeof AssistantRoute
+  AuditRoute: typeof AuditRoute
+  CasesRoute: typeof CasesRoute
+  CorrelationRoute: typeof CorrelationRoute
+  FinancialRoute: typeof FinancialRoute
+  IntakeRoute: typeof IntakeRoute
+  MultimediaRoute: typeof MultimediaRoute
+  NetworkRoute: typeof NetworkRoute
+  ProcessingRoute: typeof ProcessingRoute
+  TimelineRoute: typeof TimelineRoute
+  VaultRoute: typeof VaultRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +195,99 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/assistant': {
+      id: '/assistant'
+      path: '/assistant'
+      fullPath: '/assistant'
+      preLoaderRoute: typeof AssistantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/audit': {
+      id: '/audit'
+      path: '/audit'
+      fullPath: '/audit'
+      preLoaderRoute: typeof AuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cases': {
+      id: '/cases'
+      path: '/cases'
+      fullPath: '/cases'
+      preLoaderRoute: typeof CasesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/correlation': {
+      id: '/correlation'
+      path: '/correlation'
+      fullPath: '/correlation'
+      preLoaderRoute: typeof CorrelationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/financial': {
+      id: '/financial'
+      path: '/financial'
+      fullPath: '/financial'
+      preLoaderRoute: typeof FinancialRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/intake': {
+      id: '/intake'
+      path: '/intake'
+      fullPath: '/intake'
+      preLoaderRoute: typeof IntakeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/multimedia': {
+      id: '/multimedia'
+      path: '/multimedia'
+      fullPath: '/multimedia'
+      preLoaderRoute: typeof MultimediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/network': {
+      id: '/network'
+      path: '/network'
+      fullPath: '/network'
+      preLoaderRoute: typeof NetworkRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/processing': {
+      id: '/processing'
+      path: '/processing'
+      fullPath: '/processing'
+      preLoaderRoute: typeof ProcessingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/timeline': {
+      id: '/timeline'
+      path: '/timeline'
+      fullPath: '/timeline'
+      preLoaderRoute: typeof TimelineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vault': {
+      id: '/vault'
+      path: '/vault'
+      fullPath: '/vault'
+      preLoaderRoute: typeof VaultRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AssistantRoute: AssistantRoute,
+  AuditRoute: AuditRoute,
+  CasesRoute: CasesRoute,
+  CorrelationRoute: CorrelationRoute,
+  FinancialRoute: FinancialRoute,
+  IntakeRoute: IntakeRoute,
+  MultimediaRoute: MultimediaRoute,
+  NetworkRoute: NetworkRoute,
+  ProcessingRoute: ProcessingRoute,
+  TimelineRoute: TimelineRoute,
+  VaultRoute: VaultRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
