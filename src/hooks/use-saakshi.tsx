@@ -19,6 +19,8 @@ import * as api from "@/services/api";
 import { sha256Hex } from "@/utils/hash";
 import { detectType } from "@/utils/parsers";
 import { DEMO_CASE_ID } from "@/mock/data";
+import type { User as AccountUser } from "@supabase/supabase-js";
+import type { AssistantAnswer } from "@/types";
 
 export type Permission =
   | "case:create"
@@ -51,6 +53,7 @@ export type Lang = "English" | "हिन्दी" | "தமிழ்";
 
 interface Ctx {
   loaded: boolean;
+  account: AccountUser | null;
   user: User;
   users: User[];
   role: Role;
@@ -62,7 +65,9 @@ interface Ctx {
   currentCase: Case | undefined;
   currentCaseId: string;
   selectCase: (id: string) => void;
-  saveCase: (c: Case, isNew: boolean) => void;
+  saveCase: (c: Case, isNew: boolean) => Promise<boolean>;
+  askAssistant: (question: string) => Promise<AssistantAnswer>;
+  reportSummary: AssistantAnswer;
   allEvidence: Evidence[];
   evidence: Evidence[];
   addFiles: (files: File[]) => Promise<void>;
@@ -80,7 +85,7 @@ const C = createContext<Ctx | null>(null);
 let seq = 0;
 const nid = (p: string) => `${p}-${Date.now().toString(36)}-${(seq++).toString(36)}`;
 
-export function SaakshiProvider({ children }: { children: ReactNode }) {
+export function SaakshiProvider({ children, account }: { children: ReactNode; account: AccountUser | null }) {
   const [users, setUsers] = useState<User[]>([]);
   const [role, setRoleState] = useState<Role>("Investigating Officer");
   const [lang, setLang] = useState<Lang>("English");
@@ -92,7 +97,7 @@ export function SaakshiProvider({ children }: { children: ReactNode }) {
   const [currentCaseId, setCurrentCaseId] = useState(DEMO_CASE_ID);
   const [loaded, setLoaded] = useState(false);
 
-  const user = users.find((u) => u.role === role) ?? {
+  const user = account ? { id: account.id, name: account.email ?? "Investigator", role, badge: "Personal account" } : users.find((u) => u.role === role) ?? {
     id: "U-?",
     name: "Loading…",
     role,
@@ -153,7 +158,7 @@ export function SaakshiProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const can = useCallback((p: Permission) => PERMS[role].includes(p), [role]);
+  const can = useCallback((p: Permission) => PERMS[role].includes(p) && (Boolean(account) || p === "report:generate" || p === "evidence:verify"), [role, account]);
   const setRole = (r: Role) => {
     setRoleState(r);
     setAudit((a) => [
@@ -174,14 +179,22 @@ export function SaakshiProvider({ children }: { children: ReactNode }) {
     log("Case opened", id);
   };
 
-  const saveCase = (c: Case, isNew: boolean) => {
+  const saveCase = async (c: Case, isNew: boolean) => {
     if (!can(isNew ? "case:create" : "case:edit")) {
       toast.error("Your role cannot modify case details");
-      return;
+      return false;
+    }
+    try {
+      await api.saveCase(c);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not save case changes");
+      return false;
     }
     setCases((cs) => (isNew ? [c, ...cs] : cs.map((x) => (x.id === c.id ? c : x))));
     log(isNew ? "Case created" : "Case modified", c.id, c.title);
     toast.success(isNew ? `Case ${c.id} created` : `Case ${c.id} updated`);
+    if (isNew) setCurrentCaseId(c.id);
+    return true;
   };
 
   const addFiles = async (files: File[]) => {
@@ -217,6 +230,9 @@ export function SaakshiProvider({ children }: { children: ReactNode }) {
           file: f,
           demo: false,
         };
+        const c = cases.find((item) => item.id === currentCaseId);
+        if (!c) throw new Error("Select a case before uploading evidence.");
+        await api.saveEvidence(ev, c);
         setEvidence((e) => [...e, ev]);
         log("Evidence uploaded + SHA-256 computed", ev.id, `${f.name} · ${hash}`);
         toast.success(`${f.name} registered`, { description: `SHA-256 ${hash.slice(0, 16)}…` });
@@ -230,9 +246,14 @@ export function SaakshiProvider({ children }: { children: ReactNode }) {
   const verifyEvidence = async (id: string) => {
     const ev = allEvidence.find((e) => e.id === id);
     if (!ev) return;
-    const current = ev.file
-      ? await sha256Hex(await ev.file.arrayBuffer())
-      : await sha256Hex(ev.workingContent ?? ev.originalContent ?? "");
+    if (!can("evidence:verify")) return;
+    let current: string;
+    try {
+      current = await sha256Hex(await api.originalBytes(ev));
+    } catch {
+      toast.error("Could not retrieve the original file for verification");
+      return;
+    }
     const match = current === ev.originalHash;
     const at = new Date().toISOString();
     setEvidence((es) =>
@@ -293,6 +314,9 @@ export function SaakshiProvider({ children }: { children: ReactNode }) {
 
   const value: Ctx = {
     loaded,
+    account,
+    askAssistant: (question) => api.askAssistant(question, records, currentCaseId === DEMO_CASE_ID && evidence.every((e) => e.demo)),
+    reportSummary: api.summarizeRecords(records),
     user,
     users,
     role,

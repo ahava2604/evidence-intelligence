@@ -6,6 +6,7 @@ import { Pencil, Plus, FolderOpen, X } from "lucide-react";
 import { useSaakshi } from "@/hooks/use-saakshi";
 import { btn, PageHeader, Panel } from "@/components/saakshi/ui";
 import type { Case, CaseStatus } from "@/types";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/cases")({
   head: () => ({
@@ -36,7 +37,8 @@ const schema = z.object({
 const STATUSES: CaseStatus[] = ["Open", "Under Investigation", "Pending Forensics", "Closed"];
 
 function Cases() {
-  const { cases, currentCaseId, selectCase, saveCase, can, allEvidence, role } = useSaakshi();
+  const { cases, currentCaseId, selectCase, saveCase, can, allEvidence, role, account } = useSaakshi();
+  const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<Case | null>(null);
   const [isNew, setIsNew] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -59,7 +61,7 @@ function Cases() {
     setIsNew(true);
     setErrors({});
   };
-  const submit = () => {
+  const submit = async () => {
     if (!form) return;
     const r = schema.safeParse(form);
     if (!r.success) {
@@ -70,8 +72,10 @@ function Cases() {
       setErrors({ id: "Case ID already exists" });
       return;
     }
-    saveCase({ ...form, ...r.data }, isNew);
-    setForm(null);
+    setSaving(true);
+    const saved = await saveCase({ ...form, ...r.data }, isNew);
+    setSaving(false);
+    if (saved) setForm(null);
   };
   const field = (k: keyof Case, label: string, type = "text") => (
     <label className="block text-xs">
@@ -125,6 +129,7 @@ function Cases() {
           </button>
         }
       />
+      {!account && <Link to="/auth" className="mb-4 block text-sm text-cyan">Sign in or sign up to create cases and save officer details</Link>}
       <div className="grid gap-4 lg:grid-cols-3">
         <Panel title="All cases" className="lg:col-span-2">
           <div className="overflow-x-auto">
@@ -204,9 +209,9 @@ function Cases() {
               </div>
               {field("station", "Police station / unit")}
               {field("status", "Status")}
-              <button className={`${btn.primary} w-full`} onClick={submit}>
-                {isNew ? "Create case" : "Save changes"}
-              </button>
+              <Button className="w-full" disabled={saving} onClick={() => void submit()}>
+                {saving ? "Saving…" : isNew ? "Create case" : "Save changes"}
+              </Button>
             </div>
           </Panel>
         ) : (

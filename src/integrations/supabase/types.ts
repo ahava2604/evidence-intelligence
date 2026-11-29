@@ -14,7 +14,86 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      app_user_connections: {
+        Row: {
+          connection_key_ciphertext: string
+          connector_id: string
+          created_at: string
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          connection_key_ciphertext: string
+          connector_id: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          connection_key_ciphertext?: string
+          connector_id?: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      investigation_cases: {
+        Row: {
+          case_id: string
+          data: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          case_id: string
+          data: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          case_id?: string
+          data?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      investigation_evidence: {
+        Row: {
+          case_id: string
+          data: Json
+          evidence_id: string
+          storage_path: string | null
+          user_id: string
+        }
+        Insert: {
+          case_id: string
+          data: Json
+          evidence_id: string
+          storage_path?: string | null
+          user_id?: string
+        }
+        Update: {
+          case_id?: string
+          data?: Json
+          evidence_id?: string
+          storage_path?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "investigation_evidence_user_id_case_id_fkey"
+            columns: ["user_id", "case_id"]
+            isOneToOne: false
+            referencedRelation: "investigation_cases"
+            referencedColumns: ["user_id", "case_id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

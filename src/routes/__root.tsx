@@ -8,7 +8,9 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import type { User } from "@supabase/supabase-js";
+import { supabase } from "@/integrations/supabase/client";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -132,18 +134,44 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+  const [account, setAccount] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  useEffect(() => {
+    let active = true;
+    const refresh = () => {
+      void supabase.auth.getUser().then(({ data }) => {
+        if (!active) return;
+        setAccount(data.user);
+        setAuthReady(true);
+      });
+    };
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (!["SIGNED_IN", "SIGNED_OUT", "USER_UPDATED"].includes(event)) return;
+      if (event === "SIGNED_OUT") {
+        setAccount(null);
+        queryClient.clear();
+      } else {
+        setTimeout(refresh, 0);
+        void queryClient.invalidateQueries();
+      }
+      void router.invalidate();
+    });
+    refresh();
+    return () => { active = false; data.subscription.unsubscribe(); };
+  }, [queryClient, router]);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <SaakshiProvider>
+      {authReady ? <SaakshiProvider key={account?.id ?? "demo"} account={account}>
         <TooltipProvider delayDuration={150}>
           <AppShell>
             <Outlet />
           </AppShell>
           <Toaster theme="dark" richColors position="bottom-right" />
         </TooltipProvider>
-      </SaakshiProvider>
+      </SaakshiProvider> : <div className="grid min-h-screen place-items-center text-muted-foreground">Opening SAAKSHI-AI…</div>}
     </QueryClientProvider>
   );
 }

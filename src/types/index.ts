@@ -50,6 +50,8 @@ export interface Evidence {
   workingContent?: string | undefined;
   /** Real uploaded file kept in memory for re-hashing. */
   file?: File | undefined;
+  /** Private Cloud path for the immutable uploaded original. */
+  storagePath?: string | undefined;
   /** Identifier of the device owner (e.g. chat export from victim's phone). */
   ownerIdentifier?: string | undefined;
   demo: boolean;

@@ -19,6 +19,9 @@ import { CASES, CORRELATIONS, DEMO_CASE_ID, DEMO_FILES, ENTITIES, IDS, USERS } f
 import { NOT_FOUND, SUGGESTED } from "@/mock/assistant";
 import { parseEvidence } from "@/utils/parsers";
 import { sha256Hex } from "@/utils/hash";
+import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
+import { searchRecords, summarizeRecords } from "./evidence-analysis";
 
 export const API_BASE = "http://localhost:8000/api"; // FastAPI (Stage 2)
 export const BACKEND_CONNECTED = false;
@@ -27,7 +30,18 @@ export async function getUsers(): Promise<User[]> {
   return USERS;
 }
 export async function getCases(): Promise<Case[]> {
-  return CASES.map((c) => ({ ...c }));
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return CASES.map((c) => ({ ...c }));
+  const { data, error } = await supabase.from("investigation_cases").select("data").eq("user_id", auth.user.id);
+  if (error) throw error;
+  const saved = (data ?? []).map((row) => row.data as unknown as Case);
+  return [...saved, ...CASES.filter((c) => !saved.some((s) => s.id === c.id)).map((c) => ({ ...c }))];
+}
+export async function saveCase(c: Case): Promise<void> {
+  const { data: auth, error: authError } = await supabase.auth.getUser();
+  if (authError || !auth.user) throw new Error("Sign in to save case changes.");
+  const { error } = await supabase.from("investigation_cases").upsert({ user_id: auth.user.id, case_id: c.id, data: c as unknown as Json, updated_at: new Date().toISOString() });
+  if (error) throw error;
 }
 export async function getEntities(caseId: string): Promise<Entity[]> {
   return ENTITIES.filter((e) => e.caseId === caseId);
@@ -38,7 +52,7 @@ export async function getCorrelations(caseId: string): Promise<Correlation[]> {
 
 /** Seed evidence; SHA-256 of each original is computed for real in the browser. */
 export async function getEvidence(): Promise<Evidence[]> {
-  return Promise.all(
+  const demo = await Promise.all(
     DEMO_FILES.map(async (f) => ({
       id: f.id,
       caseId: DEMO_CASE_ID,
@@ -56,6 +70,38 @@ export async function getEvidence(): Promise<Evidence[]> {
       demo: true,
     })),
   );
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return demo;
+  const { data, error } = await supabase.from("investigation_evidence").select("data,storage_path").eq("user_id", auth.user.id);
+  if (error) throw error;
+  const saved = (data ?? []).map((row) => ({ ...(row.data as unknown as Evidence), storagePath: row.storage_path ?? undefined }));
+  return [...demo.filter((e) => !saved.some((s) => s.id === e.id)), ...saved];
+}
+
+export async function saveEvidence(ev: Evidence, c: Case): Promise<void> {
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) throw new Error("Sign in to save evidence.");
+  await saveCase(c);
+  let storagePath = ev.storagePath;
+  if (ev.file && !storagePath) {
+    storagePath = `${auth.user.id}/${ev.id}/${ev.filename.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+    const { error } = await supabase.storage.from("evidence-originals").upload(storagePath, ev.file, { upsert: false });
+    if (error) throw error;
+  }
+  const { file: _file, ...metadata } = ev;
+  const { error } = await supabase.from("investigation_evidence").upsert({ user_id: auth.user.id, evidence_id: ev.id, case_id: ev.caseId, data: metadata as unknown as Json, storage_path: storagePath ?? null });
+  if (error) throw error;
+  ev.storagePath = storagePath;
+}
+
+export async function originalBytes(ev: Evidence): Promise<ArrayBuffer | string> {
+  if (ev.file) return ev.file.arrayBuffer();
+  if (ev.storagePath) {
+    const { data, error } = await supabase.storage.from("evidence-originals").download(ev.storagePath);
+    if (error) throw error;
+    return data.arrayBuffer();
+  }
+  return ev.workingContent ?? ev.originalContent ?? "";
 }
 
 /** Parse every evidence file of a case into normalised records (always from the ORIGINAL). */
@@ -185,10 +231,11 @@ export function buildGraph(
 }
 
 /** AI assistant – Stage 1 returns pre-written grounded answers only. */
-export async function askAssistant(question: string): Promise<AssistantAnswer> {
-  await new Promise((r) => setTimeout(r, 700));
+export async function askAssistant(question: string, records: EvidenceRecord[], demo = false): Promise<AssistantAnswer> {
   const q = question.trim().toLowerCase().replace(/[?.!]/g, "");
   const hit = SUGGESTED.find((s) => s.question.toLowerCase().replace(/[?.!]/g, "") === q);
-  return hit ?? { question, statements: [], notFound: true };
+  if (demo && hit && hit.statements.every((s) => s.recordIds.every((id) => records.some((r) => r.id === id)))) return hit;
+  return searchRecords(question, records);
 }
+export { summarizeRecords };
 export { NOT_FOUND, SUGGESTED };
