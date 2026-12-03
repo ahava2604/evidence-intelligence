@@ -6,9 +6,6 @@ Unified AI-Powered Digital Evidence Intelligence & Investigation Platform
 
 Tagline: "From Digital Evidence to Investigative Intelligence."
 
-## ROLE
-
-Act as a senior full-stack engineer, AI architect, digital forensics specialist and professional UI/UX designer.
 
 ## CONTEXT
 
